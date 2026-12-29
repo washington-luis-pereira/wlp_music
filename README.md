@@ -5,6 +5,9 @@
 <p align="center">
   **WLP Music — Player de música para Android com visual retrô inspirado no Winamp de computador**
 </p>
+<p align="center">
+  <img src="layout/layout.jpg" width="320" alt="WLP Music aberto no celular">
+</p>
 
 ## Download
 
