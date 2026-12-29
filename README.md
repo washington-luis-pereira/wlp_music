@@ -1,3 +1,5 @@
+
+
 <p align="center">
   <img src="assets/icons/app_icon.png" width="180" alt="Logo WLP Music">
 </p>
@@ -81,3 +83,9 @@ A tela Flutter incluída é apenas um esqueleto visual para validar a instalaç�
   <br>
   <a href="https://www.wlp.com.br">www.wlp.com.br</a>
 </p>
+## 🎬 Demonstração do WLP Music
+
+Confira o WLP Music em funcionamento no Android:
+
+https://github.com/user-attachments/assets/34f0812b-087b-4c6e-8032-d8dec435bd4f
+
