@@ -37,15 +37,15 @@ class WlpMusicApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'WLP Music',
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData.dark().copyWith(
-      scaffoldBackgroundColor: const Color(0xFF171722),
-      splashColor: lime.withValues(alpha: .12),
-      highlightColor: lime.withValues(alpha: .08),
-    ),
-    home: const PlayerScreen(),
-  );
+        title: 'WLP Music',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData.dark().copyWith(
+          scaffoldBackgroundColor: const Color(0xFF171722),
+          splashColor: lime.withValues(alpha: .12),
+          highlightColor: lime.withValues(alpha: .08),
+        ),
+        home: const PlayerScreen(),
+      );
 }
 
 class _FolderLegendItem extends StatelessWidget {
@@ -61,13 +61,13 @@ class _FolderLegendItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 13, color: color),
-      const SizedBox(width: 4),
-      Text(label, style: const TextStyle(fontSize: 10)),
-    ],
-  );
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(label, style: const TextStyle(fontSize: 10)),
+        ],
+      );
 }
 
 class Track {
@@ -97,20 +97,20 @@ class Track {
   }
 
   Map<String, dynamic> toJson() => {
-    'name': name,
-    'uri': uri,
-    'localPath': localPath,
-    'folder': folder,
-    'durationMs': durationMs,
-  };
+        'name': name,
+        'uri': uri,
+        'localPath': localPath,
+        'folder': folder,
+        'durationMs': durationMs,
+      };
 
   factory Track.fromJson(Map<String, dynamic> json) => Track(
-    name: json['name'] as String,
-    uri: json['uri'] as String,
-    localPath: json['localPath'] as String,
-    folder: (json['folder'] as String?) ?? '',
-    durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
-  );
+        name: json['name'] as String,
+        uri: json['uri'] as String,
+        localPath: json['localPath'] as String,
+        folder: (json['folder'] as String?) ?? '',
+        durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
+      );
 }
 
 class PlayerScreen extends StatefulWidget {
@@ -221,9 +221,8 @@ class _PlayerScreenState extends State<PlayerScreen>
         _tracks.clear();
       }
     }
-    _volume = (_prefs!.getDouble('wlp_volume') ?? .8)
-        .clamp(0.0, 1.0)
-        .toDouble();
+    _volume =
+        (_prefs!.getDouble('wlp_volume') ?? .8).clamp(0.0, 1.0).toDouble();
     _shuffle = _prefs!.getBool('wlp_shuffle') ?? false;
     _selected = _prefs!.getInt('wlp_selected') ?? -1;
     // A inicialização restaura a playlist e as preferências, mas sempre abre parada.
@@ -240,12 +239,10 @@ class _PlayerScreenState extends State<PlayerScreen>
           );
       } catch (_) {}
     }
-    _selected = _tracks.isEmpty
-        ? -1
-        : _selected.clamp(-1, _tracks.length - 1).toInt();
-    _playing = _tracks.isEmpty
-        ? -1
-        : _playing.clamp(-1, _tracks.length - 1).toInt();
+    _selected =
+        _tracks.isEmpty ? -1 : _selected.clamp(-1, _tracks.length - 1).toInt();
+    _playing =
+        _tracks.isEmpty ? -1 : _playing.clamp(-1, _tracks.length - 1).toInt();
     _position = Duration.zero;
     _duration = Duration.zero;
     // Não carregar a última faixa nem restaurar sua posição ao reabrir o app.
@@ -416,66 +413,79 @@ class _PlayerScreenState extends State<PlayerScreen>
   }
 
   Future<void> _addMusic() => _runBusy(() async {
-    final document = await _saf.pickFile(
-      mimeTypes: const ['audio/*'],
-      persistablePermission: true,
-    );
-    if (document == null) return;
-    if (!_isAudioName(document.name)) {
-      _snack('Formato de áudio não reconhecido.');
-      return;
-    }
-    if (_alreadyImported(document.uri, document.name)) {
-      _snack('Essa música já está na playlist.');
-      return;
-    }
-    final track = await _importDocument(document);
-    if (track != null) {
-      setState(() {
-        _tracks.add(track);
-        _selected = _tracks.length - 1;
+        final document = await _saf.pickFile(
+          mimeTypes: const ['audio/*'],
+          persistablePermission: true,
+        );
+        if (document == null) return;
+        if (!_isAudioName(document.name)) {
+          _snack('Formato de áudio não reconhecido.');
+          return;
+        }
+        if (_alreadyImported(document.uri, document.name)) {
+          _snack('Essa música já está na playlist.');
+          return;
+        }
+        final track = await _importDocument(document);
+        if (track != null) {
+          setState(() {
+            _tracks.add(track);
+            _selected = _tracks.length - 1;
+          });
+          await _persistPlayerState();
+          _snack('Música adicionada: ${track.name}');
+        }
       });
-      await _persistPlayerState();
-      _snack('Música adicionada: ${track.name}');
-    }
-  });
 
   Future<void> _addFolder() => _runBusy(() async {
-    final directory = await _saf.pickDirectory();
-    if (directory == null) return;
-    var added = 0;
-    var duplicates = 0;
-    await for (final entry in _saf.walk(directory.uri)) {
-      final file = entry.file;
-      if (file.isDir || !_isAudioName(file.name)) continue;
-      if (_alreadyImported(file.uri, file.name)) {
-        duplicates++;
-        continue;
-      }
-      var relativeFolder = entry.relativePath.trim().replaceAll('\\', '/');
-      final fileSuffix = '/${file.name}';
-      if (relativeFolder.toLowerCase().endsWith(fileSuffix.toLowerCase())) {
-        relativeFolder = relativeFolder.substring(
-          0,
-          relativeFolder.length - fileSuffix.length,
+        final directory = await _saf.pickDirectory();
+        if (directory == null) return;
+        var added = 0;
+        var duplicates = 0;
+        // O SAF pode devolver relativePath sem incluir a pasta selecionada.
+        // Guardamos o nome da raiz para que músicas diretamente nela também
+        // sejam associadas à pasta correta.
+        final rootFolder = _normalizeFolderPath(directory.name);
+        await for (final entry in _saf.walk(directory.uri)) {
+          final file = entry.file;
+          if (file.isDir || !_isAudioName(file.name)) continue;
+          if (_alreadyImported(file.uri, file.name)) {
+            duplicates++;
+            continue;
+          }
+          var relativeFolder = entry.relativePath.trim().replaceAll('\\', '/');
+          final fileSuffix = '/${file.name}';
+          if (relativeFolder.toLowerCase().endsWith(fileSuffix.toLowerCase())) {
+            relativeFolder = relativeFolder.substring(
+              0,
+              relativeFolder.length - fileSuffix.length,
+            );
+          } else if (relativeFolder.toLowerCase() == file.name.toLowerCase()) {
+            relativeFolder = '';
+          }
+          relativeFolder = _normalizeFolderPath(relativeFolder);
+          if (rootFolder.isNotEmpty &&
+              relativeFolder.toLowerCase() != rootFolder.toLowerCase() &&
+              !relativeFolder
+                  .toLowerCase()
+                  .startsWith('${rootFolder.toLowerCase()}/')) {
+            relativeFolder = relativeFolder.isEmpty
+                ? rootFolder
+                : '$rootFolder/$relativeFolder';
+          }
+          final track = await _importDocument(file, folder: relativeFolder);
+          if (track != null) {
+            _tracks.add(track);
+            added++;
+            if (mounted) setState(() {});
+          }
+        }
+        if (_tracks.isNotEmpty) _selected = _selected < 0 ? 0 : _selected;
+        await _persistPlayerState();
+        _snack(
+          '$added música(s) adicionada(s); $duplicates duplicada(s) ignorada(s).',
         );
-      } else if (relativeFolder.toLowerCase() == file.name.toLowerCase()) {
-        relativeFolder = '';
-      }
-      relativeFolder = _normalizeFolderPath(relativeFolder);
-      final track = await _importDocument(file, folder: relativeFolder);
-      if (track != null) {
-        _tracks.add(track);
-        added++;
-        if (mounted) setState(() {});
-      }
-    }
-    if (_tracks.isNotEmpty) _selected = _selected < 0 ? 0 : _selected;
-    await _persistPlayerState();
-    _snack(
-      '$added música(s) adicionada(s); $duplicates duplicada(s) ignorada(s).',
-    );
-  });
+      });
 
   Future<void> _applySavedEqualizerSettings() async {
     try {
@@ -624,9 +634,8 @@ class _PlayerScreenState extends State<PlayerScreen>
         folders.add(current);
       }
     }
-    var action = _selected >= 0 && _selected < _tracks.length
-        ? 'music'
-        : 'folder';
+    var action =
+        _selected >= 0 && _selected < _tracks.length ? 'music' : 'folder';
     String? folder = folders.isEmpty ? null : (folders.toList()..sort()).first;
     var recursive = false;
     final choice = await showDialog<String>(
@@ -672,8 +681,8 @@ class _PlayerScreenState extends State<PlayerScreen>
                   value: folder,
                   dropdownColor: const Color(0xFF30313E),
                   items: (folders.toList()..sort()).map((f) {
-                    final normalizedFolder = _normalizeFolderPath(f)
-                        .toLowerCase();
+                    final normalizedFolder =
+                        _normalizeFolderPath(f).toLowerCase();
                     final directCount = _tracks
                         .where(
                           (track) =>
@@ -683,22 +692,21 @@ class _PlayerScreenState extends State<PlayerScreen>
                         .length;
                     final nestedCount = _tracks
                         .where(
-                          (track) =>
-                              _folderPathForTrack(track)
-                                  .toLowerCase()
-                                  .startsWith('$normalizedFolder/'),
+                          (track) => _folderPathForTrack(track)
+                              .toLowerCase()
+                              .startsWith('$normalizedFolder/'),
                         )
                         .length;
                     final Color markerColor = directCount > 0
                         ? lime
                         : nestedCount > 0
-                        ? const Color(0xFF55B7FF)
-                        : Colors.grey;
+                            ? const Color(0xFF55B7FF)
+                            : Colors.grey;
                     final marker = directCount > 0
                         ? Icons.music_note
                         : nestedCount > 0
-                        ? Icons.library_music
-                        : Icons.remove;
+                            ? Icons.library_music
+                            : Icons.remove;
                     final depth = f.split('/').length - 1;
                     return DropdownMenuItem<String>(
                       value: f,
@@ -932,9 +940,8 @@ class _PlayerScreenState extends State<PlayerScreen>
       _snack('Digite um nome para a playlist.');
       return;
     }
-    _savedPlaylists[name] = _tracks
-        .map((t) => Track.fromJson(t.toJson()))
-        .toList();
+    _savedPlaylists[name] =
+        _tracks.map((t) => Track.fromJson(t.toJson())).toList();
     await _prefs?.setString(
       'wlp_saved_playlists',
       jsonEncode(
@@ -1134,8 +1141,8 @@ class _PlayerScreenState extends State<PlayerScreen>
           final results = query.isEmpty
               ? <int>[]
               : List<int>.generate(_tracks.length, (i) => i)
-                    .where((i) => _tracks[i].name.toLowerCase().contains(query))
-                    .toList();
+                  .where((i) => _tracks[i].name.toLowerCase().contains(query))
+                  .toList();
 
           return AlertDialog(
             backgroundColor: const Color(0xFF252536),
@@ -1396,11 +1403,9 @@ class _PlayerScreenState extends State<PlayerScreen>
 
       if (!_eqSettingsApplied) {
         if (_eqSavedGains.isNotEmpty) {
-          for (
-            var i = 0;
-            i < _eqBands.length && i < _eqSavedGains.length;
-            i++
-          ) {
+          for (var i = 0;
+              i < _eqBands.length && i < _eqSavedGains.length;
+              i++) {
             final gain = _eqSavedGains[i].clamp(_eqMinDb, _eqMaxDb).toDouble();
             await _eqBands[i].setGain(gain);
           }
@@ -1486,25 +1491,24 @@ class _PlayerScreenState extends State<PlayerScreen>
                       isExpanded: true,
                       dropdownColor: const Color(0xFF30313E),
                       style: const TextStyle(color: lime, fontSize: 13),
-                      items:
-                          const [
-                                'Normal',
-                                'Bass Boost',
-                                'Rock',
-                                'Pop',
-                                'Jazz',
-                                'Clássico',
-                                'Dance',
-                                'Vocal',
-                                'Personalizado',
-                              ]
-                              .map(
-                                (name) => DropdownMenuItem(
-                                  value: name,
-                                  child: Text(name),
-                                ),
-                              )
-                              .toList(),
+                      items: const [
+                        'Normal',
+                        'Bass Boost',
+                        'Rock',
+                        'Pop',
+                        'Jazz',
+                        'Clássico',
+                        'Dance',
+                        'Vocal',
+                        'Personalizado',
+                      ]
+                          .map(
+                            (name) => DropdownMenuItem(
+                              value: name,
+                              child: Text(name),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (name) {
                         if (name == null) return;
                         setDialogState(() => _eqPresetName = name);
@@ -1735,32 +1739,31 @@ class _PlayerScreenState extends State<PlayerScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(7, 5, 7, 6),
-        child: Column(
-          children: [
-            _playerPanel(),
-            const SizedBox(height: 7),
-            Expanded(child: _playlistPanel()),
-          ],
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(7, 5, 7, 6),
+            child: Column(
+              children: [
+                _playerPanel(),
+                const SizedBox(height: 7),
+                Expanded(child: _playlistPanel()),
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _playerPanel() {
-    final currentTrack = _playing >= 0 && _playing < _tracks.length
-        ? _tracks[_playing]
-        : null;
+    final currentTrack =
+        _playing >= 0 && _playing < _tracks.length ? _tracks[_playing] : null;
     final marqueeText = currentTrack == null
         ? 'WLP MUSIC'
         : '${currentTrack.name}  •  ${currentTrack.folder.isEmpty ? 'MÚSICAS' : currentTrack.folder}';
     final maxMs = _duration.inMilliseconds.toDouble();
     final positionMs = _position.inMilliseconds.toDouble().clamp(
-      0.0,
-      maxMs > 0 ? maxMs : 1.0,
-    );
+          0.0,
+          maxMs > 0 ? maxMs : 1.0,
+        );
 
     return RetroFrame(
       child: Column(
@@ -1955,136 +1958,140 @@ class _PlayerScreenState extends State<PlayerScreen>
   }
 
   Widget _playlistPanel() => RetroFrame(
-    child: Column(
-      children: [
-        const RetroTitle('PLAYLIST'),
-        Expanded(
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(8, 7, 8, 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFF020403),
-              border: Border.all(color: const Color(0xFF6D6E7D), width: 2),
-              boxShadow: const [BoxShadow(color: Colors.black, blurRadius: 5)],
-            ),
-            child: _tracks.isEmpty
-                ? const Center(
-                    child: Text(
-                      'PLAYLIST VAZIA',
-                      style: TextStyle(color: lime, fontSize: 14),
-                    ),
-                  )
-                : ListView.builder(
-                    controller: _playlistScrollController,
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    itemCount: _tracks.length,
-                    itemBuilder: (context, index) {
-                      final track = _tracks[index];
-                      final isSelected = _selected == index;
-                      final isCurrent = _playing == index;
-                      final isPriority = _priority.contains(index);
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          setState(() => _selected = index);
-                          unawaited(_prefs?.setInt('wlp_selected', index));
-                        },
-                        onDoubleTap: () => _togglePriority(index),
-                        child: Container(
-                          height: 22,
-                          color: isSelected ? blueSelect : Colors.transparent,
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${index + 1}. ${track.name}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: isCurrent || isSelected
-                                        ? Colors.white
-                                        : (isPriority
+        child: Column(
+          children: [
+            const RetroTitle('PLAYLIST'),
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(8, 7, 8, 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF020403),
+                  border: Border.all(color: const Color(0xFF6D6E7D), width: 2),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black, blurRadius: 5)
+                  ],
+                ),
+                child: _tracks.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'PLAYLIST VAZIA',
+                          style: TextStyle(color: lime, fontSize: 14),
+                        ),
+                      )
+                    : ListView.builder(
+                        controller: _playlistScrollController,
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        itemCount: _tracks.length,
+                        itemBuilder: (context, index) {
+                          final track = _tracks[index];
+                          final isSelected = _selected == index;
+                          final isCurrent = _playing == index;
+                          final isPriority = _priority.contains(index);
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              setState(() => _selected = index);
+                              unawaited(_prefs?.setInt('wlp_selected', index));
+                            },
+                            onDoubleTap: () => _togglePriority(index),
+                            child: Container(
+                              height: 22,
+                              color:
+                                  isSelected ? blueSelect : Colors.transparent,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 5),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      '${index + 1}. ${track.name}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: isCurrent || isSelected
+                                            ? Colors.white
+                                            : (isPriority
+                                                ? const Color(0xFFFFB84D)
+                                                : lime),
+                                        fontSize: 14.5,
+                                        height: 1.05,
+                                        fontWeight: isCurrent
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    track.duration,
+                                    style: TextStyle(
+                                      color: isCurrent || isSelected
+                                          ? Colors.white
+                                          : (isPriority
                                               ? const Color(0xFFFFB84D)
                                               : lime),
-                                    fontSize: 14.5,
-                                    height: 1.05,
-                                    fontWeight: isCurrent
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
+                                      fontSize: 14.5,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
-                              const SizedBox(width: 5),
-                              Text(
-                                track.duration,
-                                style: TextStyle(
-                                  color: isCurrent || isSelected
-                                      ? Colors.white
-                                      : (isPriority
-                                            ? const Color(0xFFFFB84D)
-                                            : lime),
-                                  fontSize: 14.5,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(7, 3, 7, 7),
+              child: Row(
+                children: [
+                  _bottomButton('ADD\nMÚS.', _addMusic),
+                  _bottomButton('ADD\nPASTA', _addFolder),
+                  _bottomButton('REM.\nMÚS.', _removeSelected),
+                  _bottomButton('LIMPAR\nPLAYLIST', _clearPlaylist),
+                  _bottomButton('SALVAR\nPLAYLIST', _savePlaylist),
+                  _bottomButton('ABRIR\nPLAYLIST', _openPlaylist),
+                  _bottomButton('POR\nNOME', _sortByName),
+                  _bottomButton('POR\nPASTA', _sortByFolder),
+                ],
+              ),
+            ),
+            if (_busy)
+              const LinearProgressIndicator(
+                minHeight: 2,
+                color: lime,
+                backgroundColor: Colors.black,
+              ),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(7, 3, 7, 7),
-          child: Row(
-            children: [
-              _bottomButton('ADD\nMÚS.', _addMusic),
-              _bottomButton('ADD\nPASTA', _addFolder),
-              _bottomButton('REM.\nMÚS.', _removeSelected),
-              _bottomButton('LIMPAR\nPLAYLIST', _clearPlaylist),
-              _bottomButton('SALVAR\nPLAYLIST', _savePlaylist),
-              _bottomButton('ABRIR\nPLAYLIST', _openPlaylist),
-              _bottomButton('POR\nNOME', _sortByName),
-              _bottomButton('POR\nPASTA', _sortByFolder),
-            ],
-          ),
-        ),
-        if (_busy)
-          const LinearProgressIndicator(
-            minHeight: 2,
-            color: lime,
-            backgroundColor: Colors.black,
-          ),
-      ],
-    ),
-  );
+      );
 
   Widget _transport(IconData icon, VoidCallback action) => Padding(
-    padding: const EdgeInsets.only(right: 4),
-    child: MetalButton(
-      onPressed: action,
-      width: 39,
-      height: 34,
-      child: Icon(icon, color: const Color(0xFF18202B), size: 26),
-    ),
-  );
+        padding: const EdgeInsets.only(right: 4),
+        child: MetalButton(
+          onPressed: action,
+          width: 39,
+          height: 34,
+          child: Icon(icon, color: const Color(0xFF18202B), size: 26),
+        ),
+      );
 
   Widget _smallMetalButton(String label, VoidCallback action) => MetalButton(
-    onPressed: action,
-    width: 44,
-    height: 25,
-    child: Text(
-      label,
-      style: const TextStyle(
-        color: Color(0xFF1D2530),
-        fontWeight: FontWeight.bold,
-        fontSize: 12,
-      ),
-    ),
-  );
+        onPressed: action,
+        width: 44,
+        height: 25,
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF1D2530),
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+          ),
+        ),
+      );
 
   Widget _toggleMetal(String label, bool active, VoidCallback action) =>
       MetalButton(
@@ -2121,32 +2128,32 @@ class _PlayerScreenState extends State<PlayerScreen>
       );
 
   Widget _bottomButton(String label, VoidCallback action) => Expanded(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 1.5),
-      child: MetalButton(
-        onPressed: _busy ? () {} : action,
-        height: 42,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              softWrap: true,
-              style: const TextStyle(
-                color: Color(0xFF17202A),
-                fontSize: 8,
-                fontWeight: FontWeight.w900,
-                height: 1.05,
+          padding: const EdgeInsets.symmetric(horizontal: 1.5),
+          child: MetalButton(
+            onPressed: _busy ? () {} : action,
+            height: 42,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  softWrap: true,
+                  style: const TextStyle(
+                    color: Color(0xFF17202A),
+                    fontSize: 8,
+                    fontWeight: FontWeight.w900,
+                    height: 1.05,
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _LedMarquee extends StatefulWidget {
@@ -2184,51 +2191,51 @@ class _LedMarqueeState extends State<_LedMarquee>
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final painter = TextPainter(
-        text: TextSpan(text: widget.text, style: widget.style),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout();
-      final textWidth = painter.width;
-      if (textWidth <= constraints.maxWidth) {
-        return Align(
-          alignment: Alignment.centerLeft,
-          child: Text(widget.text, maxLines: 1, style: widget.style),
-        );
-      }
-      final distance = textWidth + 36;
-      return ClipRect(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) => Transform.translate(
-            offset: Offset(-distance * _controller.value, 0),
-            child: child,
-          ),
-          child: SizedBox(
-            width: textWidth * 2 + 36,
-            child: Row(
-              children: [
-                Text(
-                  widget.text,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: widget.style,
+        builder: (context, constraints) {
+          final painter = TextPainter(
+            text: TextSpan(text: widget.text, style: widget.style),
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+          )..layout();
+          final textWidth = painter.width;
+          if (textWidth <= constraints.maxWidth) {
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: Text(widget.text, maxLines: 1, style: widget.style),
+            );
+          }
+          final distance = textWidth + 36;
+          return ClipRect(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) => Transform.translate(
+                offset: Offset(-distance * _controller.value, 0),
+                child: child,
+              ),
+              child: SizedBox(
+                width: textWidth * 2 + 36,
+                child: Row(
+                  children: [
+                    Text(
+                      widget.text,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: widget.style,
+                    ),
+                    const SizedBox(width: 36),
+                    Text(
+                      widget.text,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: widget.style,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 36),
-                Text(
-                  widget.text,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: widget.style,
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       );
-    },
-  );
 }
 
 class _HelpSection extends StatelessWidget {
@@ -2238,35 +2245,35 @@ class _HelpSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 13),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: lime,
-            fontWeight: FontWeight.w900,
-            fontSize: 11,
-            letterSpacing: .5,
-          ),
-        ),
-        const SizedBox(height: 5),
-        for (final line in lines)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text(
-              line,
+        padding: const EdgeInsets.only(bottom: 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
               style: const TextStyle(
-                color: Colors.white70,
+                color: lime,
+                fontWeight: FontWeight.w900,
                 fontSize: 11,
-                height: 1.3,
+                letterSpacing: .5,
               ),
             ),
-          ),
-      ],
-    ),
-  );
+            const SizedBox(height: 5),
+            for (final line in lines)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  line,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
 }
 
 class RetroFrame extends StatelessWidget {
@@ -2275,36 +2282,36 @@ class RetroFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [
-          Color(0xFF777789),
-          Color(0xFF222330),
-          Color(0xFF515163),
-          Color(0xFF171821),
-        ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      border: Border.all(color: const Color(0xFF9292A0), width: 1.5),
-      borderRadius: BorderRadius.circular(5),
-      boxShadow: const [
-        BoxShadow(color: Colors.black, blurRadius: 7, offset: Offset(1, 2)),
-      ],
-    ),
-    padding: const EdgeInsets.all(3),
-    child: Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF292A3B), Color(0xFF1B1C2A)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              Color(0xFF777789),
+              Color(0xFF222330),
+              Color(0xFF515163),
+              Color(0xFF171821),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(color: const Color(0xFF9292A0), width: 1.5),
+          borderRadius: BorderRadius.circular(5),
+          boxShadow: const [
+            BoxShadow(color: Colors.black, blurRadius: 7, offset: Offset(1, 2)),
+          ],
         ),
-        border: Border.all(color: const Color(0xFF090A10), width: 2),
-      ),
-      child: child,
-    ),
-  );
+        padding: const EdgeInsets.all(3),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF292A3B), Color(0xFF1B1C2A)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            border: Border.all(color: const Color(0xFF090A10), width: 2),
+          ),
+          child: child,
+        ),
+      );
 }
 
 class RetroTitle extends StatelessWidget {
@@ -2313,56 +2320,56 @@ class RetroTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 23,
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        colors: [Color(0xFF171824), Color(0xFF444456), Color(0xFF171824)],
-      ),
-      border: Border(bottom: BorderSide(color: Color(0xFF777789))),
-    ),
-    child: Row(
-      children: [
-        const SizedBox(width: 7),
-        Expanded(
-          child: Container(
-            height: 4,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE7E0A1),
-              borderRadius: BorderRadius.circular(4),
-              boxShadow: const [
-                BoxShadow(color: Color(0xFFB8B05D), blurRadius: 3),
-              ],
-            ),
+        height: 23,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF171824), Color(0xFF444456), Color(0xFF171824)],
           ),
+          border: Border(bottom: BorderSide(color: Color(0xFF777789))),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: Color(0xFFF0F0F5),
-              fontWeight: FontWeight.w900,
-              fontSize: 13,
-              letterSpacing: .5,
+        child: Row(
+          children: [
+            const SizedBox(width: 7),
+            Expanded(
+              child: Container(
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE7E0A1),
+                  borderRadius: BorderRadius.circular(4),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0xFFB8B05D), blurRadius: 3),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ),
-        Expanded(
-          child: Container(
-            height: 4,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE7E0A1),
-              borderRadius: BorderRadius.circular(4),
-              boxShadow: const [
-                BoxShadow(color: Color(0xFFB8B05D), blurRadius: 3),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                text,
+                style: const TextStyle(
+                  color: Color(0xFFF0F0F5),
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                  letterSpacing: .5,
+                ),
+              ),
             ),
-          ),
+            Expanded(
+              child: Container(
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE7E0A1),
+                  borderRadius: BorderRadius.circular(4),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0xFFB8B05D), blurRadius: 3),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 7),
+          ],
         ),
-        const SizedBox(width: 7),
-      ],
-    ),
-  );
+      );
 }
 
 class MetalButton extends StatelessWidget {
@@ -2380,35 +2387,36 @@ class MetalButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: width,
-    height: height,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFF3F5F7),
-            Color(0xFF8E9AA8),
-            Color(0xFFD9E0E7),
-            Color(0xFF68717E),
-          ],
+        width: width,
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFF3F5F7),
+                Color(0xFF8E9AA8),
+                Color(0xFFD9E0E7),
+                Color(0xFF68717E),
+              ],
+            ),
+            border: Border.all(color: const Color(0xFF303746), width: 1.4),
+            borderRadius: BorderRadius.circular(3),
+            boxShadow: const [
+              BoxShadow(
+                  color: Colors.black54, blurRadius: 2, offset: Offset(1, 2)),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onPressed,
+              child: Center(child: child),
+            ),
+          ),
         ),
-        border: Border.all(color: const Color(0xFF303746), width: 1.4),
-        borderRadius: BorderRadius.circular(3),
-        boxShadow: const [
-          BoxShadow(color: Colors.black54, blurRadius: 2, offset: Offset(1, 2)),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          child: Center(child: child),
-        ),
-      ),
-    ),
-  );
+      );
 }
 
 class EqualizerWavePainter extends CustomPainter {
