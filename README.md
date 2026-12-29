@@ -1,4 +1,17 @@
-# WLP Music — início do projeto
+<p align="center">
+  <img src="assets/icons/app_icon.png" width="180" alt="Logo WLP Music">
+</p>
+
+<p align="center">
+  **WLP Music — Player de música para Android com visual retrô inspirado no Winamp de computador**
+</p>
+
+## Download
+
+Acesse a página de releases para baixar a versão mais recente:
+
+[**Baixar WLP Music**](https://github.com/washington-luis-pereira/wlp_music/releases)
+
 
 Este pacote é a base inicial do projeto Flutter: identidade visual, tela inicial provisória, configuração do VS Code e script de build Android com incremento automático.
 
@@ -57,3 +70,11 @@ O `flutter_launcher_icons` gera os ícones Android durante o build.
 ## 5. Escopo desta primeira etapa
 
 A tela Flutter incluída é apenas um esqueleto visual para validar a instalação e o pipeline de APK. Ainda não implementa leitura recursiva de pastas, reprodução em segundo plano, persistência de playlists, fila de prioridade, equalizador ou os comandos funcionais. Esses recursos serão implementados nas próximas etapas e testados em aparelho Android real.
+
+---
+
+<p align="center">
+  Desenvolvido por **Washington Luis Pereira**
+  <br>
+  <a href="https://www.wlp.com.br">www.wlp.com.br</a>
+</p>
