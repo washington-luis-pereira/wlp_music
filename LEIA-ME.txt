@@ -1,0 +1,24 @@
+WLP Music - atualização de playlist e reprodução
+
+1. Faça backup da pasta atual do projeto.
+2. Substitua lib/main.dart pelo arquivo deste pacote.
+3. Confirme que pubspec.yaml contém:
+   just_audio
+   saf
+   shared_preferences
+   path_provider
+4. No terminal, execute:
+   flutter pub get
+   dart format lib
+   flutter analyze
+   flutter test
+
+Observações:
+- O seletor de arquivos/pastas usa Android Storage Access Framework.
+- A importação copia o áudio para a área privada persistente do aplicativo.
+- A playlist atual é restaurada automaticamente.
+- Playlists salvas ficam no armazenamento privado do app.
+- Equalizador e reprodução em segundo plano ainda serão etapas separadas.
+- WMA/OPUS/AMR e outros codecs dependem do suporte do Android/dispositivo.
+
+- Pesquisa: botão de lupa ao lado do EQ; pesquisa parcial sem diferenciar maiúsculas/minúsculas, seleciona e rola até a música encontrada. Se houver vários resultados, permite escolher um.

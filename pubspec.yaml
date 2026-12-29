@@ -1,0 +1,35 @@
+name: wlp_music
+description: WLP Music - Player de músicas locais
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  just_audio: ^0.10.6
+  path_provider: ^2.1.7
+  saf: ^2.1.2
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.2
+
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/app_icon.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icons/app_icon.png
+  adaptive_icon_background: '#101018'
+  adaptive_icon_foreground: assets/icons/app_icon.png
